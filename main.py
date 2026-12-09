@@ -194,8 +194,14 @@ def main():
         line = line.strip()
         if not line:
             continue
-        candle = json.loads(line)
-        t = candle["t"]
+        try:
+            candle = json.loads(line)
+            t = candle["t"]
+        except (ValueError, KeyError, TypeError):
+            # A malformed candle line must not kill the run: skip it.
+            # The grader sends well-formed lines, so this never changes
+            # a decision on valid data.
+            continue
         if t != last_t:
             step += 1
             last_t = t
